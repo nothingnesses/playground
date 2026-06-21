@@ -1,5 +1,11 @@
 {
-  description = "A Nix-flake-based playground for Rust, TypeScript, Node, Python, POSIX Shell/Bash, Postgres and S3";
+  description = "A Nix-flake-based playground for Rust, TypeScript, Node, Python, PHP, POSIX Shell/Bash, Postgres and S3";
+
+  # Binary cache for the nix-phps PHP builds so they are fetched, not compiled.
+  nixConfig = {
+    extra-substituters = [ "https://fossar.cachix.org" ];
+    extra-trusted-public-keys = [ "fossar.cachix.org-1:Zv6FuqIboeHPWQS7ysLCJ7UT7xExb4OE8c4LyGb5AsE=" ];
+  };
 
   inputs = {
     nixpkgs.url = "https://flakehub.com/f/NixOS/nixpkgs/0.1";
@@ -8,6 +14,9 @@
       url = "github:nix-community/fenix/monthly";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # Deliberately not following our nixpkgs: matching nix-phps's own pinned
+    # nixpkgs is what makes the fossar.cachix.org binary cache hit.
+    phps.url = "github:fossar/nix-phps";
     flake-parts.url = "github:hercules-ci/flake-parts";
     systems.url = "github:nix-systems/default";
     process-compose-flake.url = "github:Platonic-Systems/process-compose-flake";
@@ -51,6 +60,17 @@
 
             rustfsPackage = pkgs.callPackage ./packages/rustfs.nix { };
             nodejsPackage = pkgs.callPackage ./packages/nodejs.nix { };
+
+            # PHP 8.5 from nix-phps, with Postgres extensions added on top of the
+            # default enabled set (which already includes openssl/curl/mbstring).
+            phpPackage = inputs.phps.packages.${system}.php85.withExtensions (
+              { enabled, all }:
+              enabled
+              ++ [
+                all.pdo_pgsql
+                all.pgsql
+              ]
+            );
 
             localPostgres = {
               dbName = "playground";
@@ -285,6 +305,9 @@
                 pkgs.python3
                 pkgs.uv
                 pkgs.ruff
+
+                # PHP
+                phpPackage
 
                 # POSIX Shell / Bash
                 pkgs.shellcheck
