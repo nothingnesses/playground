@@ -1,0 +1,30 @@
+# Local service state (Postgres + RustFS data dirs).
+/data/
+
+# Nix / direnv.
+.direnv/
+result
+result-*
+
+# process-compose runtime log.
+process-compose.log
+
+# Environment files.
+.env
+.env.*
+
+# Rust.
+target/
+
+# Node / TypeScript.
+node_modules/
+npm-debug.log*
+*.tsbuildinfo
+
+# Python.
+__pycache__/
+*.py[cod]
+.venv/
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
