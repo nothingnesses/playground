@@ -69,8 +69,13 @@
               ++ [
                 all.pdo_pgsql
                 all.pgsql
+                # Step debugging (DBGp); enable at runtime via XDEBUG_MODE.
+                all.xdebug
               ]
             );
+
+            # Python with the debugpy DAP adapter for editor step debugging.
+            pythonPackage = pkgs.python3.withPackages (ps: [ ps.debugpy ]);
 
             localPostgres = {
               dbName = "playground";
@@ -302,12 +307,16 @@
                 pkgs.typescript-language-server
 
                 # Python
-                pkgs.python3
+                pythonPackage
                 pkgs.uv
                 pkgs.ruff
 
                 # PHP
                 phpPackage
+
+                # Debuggers (Rust + general native)
+                pkgs.lldb
+                pkgs.gdb
 
                 # POSIX Shell / Bash
                 pkgs.shellcheck
@@ -334,6 +343,8 @@
                   pkgs.openssl
                 ];
                 RUST_SRC_PATH = "${config.packages.rustToolchain}/lib/rustlib/src/rust/library";
+                # Xdebug 3 defaults to off; turn on step debugging for the shell.
+                XDEBUG_MODE = "debug";
               };
             };
           };
