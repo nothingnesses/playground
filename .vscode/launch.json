@@ -1,0 +1,85 @@
+{
+	// Use IntelliSense to learn about possible attributes.
+	// Hover to view descriptions of existing attributes.
+	// For more information, visit: https://go.microsoft.com/fwlink/?linkid=830387
+	//
+	// Each configuration needs its editor extension installed:
+	//   Rust   -> CodeLLDB (uses the flake's lldb)
+	//   Python -> Python extension (uses the flake's debugpy)
+	//   PHP    -> PHP Debug (uses the flake's Xdebug; XDEBUG_MODE=debug is set in the shell)
+	//   Node   -> built into VSCode, no extension needed
+	"version": "0.2.0",
+	"configurations": [
+		{
+			// Plain JavaScript, current file. Node 26 also strips TypeScript
+			// types natively, so this works for erasable-syntax .ts files too.
+			"type": "node",
+			"request": "launch",
+			"name": "Node: current file",
+			"skipFiles": [
+				"<node_internals>/**"
+			],
+			"program": "${file}"
+		},
+		{
+			// Full TypeScript (enums, decorators, path aliases) via the tsx
+			// loader. Requires `tsx` in the project (e.g. `npm i -D tsx`).
+			"type": "node",
+			"request": "launch",
+			"name": "Node: current file (tsx)",
+			"skipFiles": [
+				"<node_internals>/**"
+			],
+			"runtimeExecutable": "npx",
+			"runtimeArgs": [
+				"tsx",
+				"${file}"
+			]
+		},
+		{
+			// Builds with cargo, then debugs the resulting binary. CodeLLDB's
+			// `cargo` key resolves the built executable automatically.
+			"type": "lldb",
+			"request": "launch",
+			"name": "Rust: debug (cargo build)",
+			"cargo": {
+				"args": [
+					"build"
+				]
+			},
+			"args": [],
+			"cwd": "${workspaceFolder}"
+		},
+		{
+			// Builds and debugs the current package's test binary.
+			"type": "lldb",
+			"request": "launch",
+			"name": "Rust: debug unit tests",
+			"cargo": {
+				"args": [
+					"test",
+					"--no-run"
+				]
+			},
+			"args": [],
+			"cwd": "${workspaceFolder}"
+		},
+		{
+			"type": "debugpy",
+			"request": "launch",
+			"name": "Python: current file",
+			"program": "${file}",
+			"console": "integratedTerminal"
+		},
+		{
+			// Listen for an incoming Xdebug session. Start this, then run the
+			// script with a session trigger, e.g.:
+			//   XDEBUG_SESSION=1 php script.php
+			// For a `php -S` app, set the XDEBUG_TRIGGER cookie/query param.
+			"type": "php",
+			"request": "launch",
+			"name": "PHP: listen for Xdebug",
+			"port": 9003
+		}
+	]
+}
